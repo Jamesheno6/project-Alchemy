@@ -1,0 +1,6 @@
+[package]
+name = "wb05-axpy"
+version = "0.1.0"
+edition = "2024"
+description = "Scale and add in place"
+publish = false

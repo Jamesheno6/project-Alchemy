@@ -1,0 +1,39 @@
+{
+  "name": "project-alchemy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "e2e": "node e2e/run.mjs",
+    "coverage": "vitest run tests/coverage-report.test.ts",
+    "rust:record": "node scripts/record-rust.mjs",
+    "rust:workbook": "node scripts/check-workbook.mjs",
+    "arm:record": "node scripts/record-arm.mjs"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lang-rust": "^6.0.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
+    "codemirror": "^6.0.2",
+    "preact": "^11.3.0",
+    "pyodide": "^314.0.8"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

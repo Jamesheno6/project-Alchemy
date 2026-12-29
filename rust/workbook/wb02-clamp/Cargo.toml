@@ -1,0 +1,6 @@
+[package]
+name = "wb02-clamp"
+version = "0.1.0"
+edition = "2024"
+description = "Adjust and limit"
+publish = false

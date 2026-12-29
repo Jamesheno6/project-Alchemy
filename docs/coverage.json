@@ -1,0 +1,311 @@
+{
+  "lessons": {
+    "playable": 48,
+    "planned": 80,
+    "total": 128
+  },
+  "chapters": [
+    {
+      "n": 1,
+      "title": "Values become pixels",
+      "playable": 8,
+      "planned": 0
+    },
+    {
+      "n": 2,
+      "title": "Decisions and bounds",
+      "playable": 8,
+      "planned": 0
+    },
+    {
+      "n": 3,
+      "title": "Repeat and accumulate",
+      "playable": 8,
+      "planned": 0
+    },
+    {
+      "n": 4,
+      "title": "From index to address",
+      "playable": 8,
+      "planned": 0
+    },
+    {
+      "n": 5,
+      "title": "Functions and contracts",
+      "playable": 8,
+      "planned": 0
+    },
+    {
+      "n": 6,
+      "title": "One operation, two worlds",
+      "playable": 8,
+      "planned": 0
+    },
+    {
+      "n": 7,
+      "title": "Numerical reasoning",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 8,
+      "title": "Matrices and batches",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 9,
+      "title": "Learning from error",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 10,
+      "title": "From weights to inference",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 11,
+      "title": "Seeing in 3D",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 12,
+      "title": "From triangles to pixels",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 13,
+      "title": "Where time goes",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 14,
+      "title": "Reading optimised code",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 15,
+      "title": "CPU and GPU collaboration",
+      "playable": 0,
+      "planned": 8
+    },
+    {
+      "n": 16,
+      "title": "Integration and verification",
+      "playable": 0,
+      "planned": 8
+    }
+  ],
+  "tasks": {
+    "total": 129,
+    "lesson": 101,
+    "review": 28,
+    "byKind": {
+      "predict": 30,
+      "choice": 29,
+      "python": 21,
+      "rust": 6,
+      "trace": 6,
+      "arm": 16,
+      "order": 10,
+      "breaker": 9,
+      "bytes": 2
+    },
+    "gradedBy": {
+      "python": "real Python (Pyodide)",
+      "arm": "AArch64 teaching simulator",
+      "trace": "AArch64 teaching simulator",
+      "rust": "recorded rustc runs",
+      "breaker": "real Python, or compiled Rust as WebAssembly",
+      "predict": "answer check",
+      "choice": "answer check",
+      "order": "structured check",
+      "bytes": "structured check"
+    }
+  },
+  "skills": [
+    {
+      "id": "value.concept",
+      "tasks": 4,
+      "forms": 3,
+      "transfer": 2
+    },
+    {
+      "id": "value.python",
+      "tasks": 9,
+      "forms": 4,
+      "transfer": 3
+    },
+    {
+      "id": "value.rust",
+      "tasks": 5,
+      "forms": 4,
+      "transfer": 1
+    },
+    {
+      "id": "value.arm",
+      "tasks": 5,
+      "forms": 5,
+      "transfer": 1
+    },
+    {
+      "id": "bounds.concept",
+      "tasks": 6,
+      "forms": 4,
+      "transfer": 3
+    },
+    {
+      "id": "bounds.python",
+      "tasks": 9,
+      "forms": 7,
+      "transfer": 3
+    },
+    {
+      "id": "bounds.rust",
+      "tasks": 5,
+      "forms": 4,
+      "transfer": 1
+    },
+    {
+      "id": "bounds.arm",
+      "tasks": 5,
+      "forms": 4,
+      "transfer": 1
+    },
+    {
+      "id": "loop.concept",
+      "tasks": 5,
+      "forms": 4,
+      "transfer": 3
+    },
+    {
+      "id": "loop.python",
+      "tasks": 8,
+      "forms": 6,
+      "transfer": 2
+    },
+    {
+      "id": "loop.rust",
+      "tasks": 5,
+      "forms": 4,
+      "transfer": 1
+    },
+    {
+      "id": "loop.arm",
+      "tasks": 6,
+      "forms": 5,
+      "transfer": 2
+    },
+    {
+      "id": "address.concept",
+      "tasks": 7,
+      "forms": 4,
+      "transfer": 2
+    },
+    {
+      "id": "address.python",
+      "tasks": 6,
+      "forms": 5,
+      "transfer": 2
+    },
+    {
+      "id": "address.rust",
+      "tasks": 6,
+      "forms": 4,
+      "transfer": 2
+    },
+    {
+      "id": "address.arm",
+      "tasks": 5,
+      "forms": 4,
+      "transfer": 1
+    },
+    {
+      "id": "func.concept",
+      "tasks": 7,
+      "forms": 3,
+      "transfer": 3
+    },
+    {
+      "id": "func.python",
+      "tasks": 6,
+      "forms": 4,
+      "transfer": 2
+    },
+    {
+      "id": "func.rust",
+      "tasks": 5,
+      "forms": 4,
+      "transfer": 1
+    },
+    {
+      "id": "func.arm",
+      "tasks": 5,
+      "forms": 5,
+      "transfer": 1
+    },
+    {
+      "id": "dot.concept",
+      "tasks": 9,
+      "forms": 3,
+      "transfer": 6
+    },
+    {
+      "id": "dot.python",
+      "tasks": 6,
+      "forms": 4,
+      "transfer": 3
+    },
+    {
+      "id": "dot.rust",
+      "tasks": 5,
+      "forms": 5,
+      "transfer": 1
+    },
+    {
+      "id": "dot.arm",
+      "tasks": 7,
+      "forms": 5,
+      "transfer": 2
+    },
+    {
+      "id": "prompt.spec",
+      "tasks": 2,
+      "forms": 2,
+      "transfer": 1
+    },
+    {
+      "id": "prompt.test",
+      "tasks": 2,
+      "forms": 1,
+      "transfer": 1
+    },
+    {
+      "id": "prompt.review",
+      "tasks": 2,
+      "forms": 2,
+      "transfer": 1
+    }
+  ],
+  "promptLabs": 3,
+  "projects": {
+    "playable": 0,
+    "planned": [
+      "ML classifier",
+      "Software renderer",
+      "Neural shading (optional)"
+    ]
+  },
+  "gaps": [
+    "Chapters 7 to 16 are outlined, not written.",
+    "Both capstones and the combined challenge are not built.",
+    "Rust exercises offer a fixed set of edits and fixed test cases. Free-form Rust needs the Cargo workbook on a computer.",
+    "NEON, performance labs and the Apple Silicon extension are not built."
+  ]
+}

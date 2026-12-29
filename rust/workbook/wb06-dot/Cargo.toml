@@ -1,0 +1,6 @@
+[package]
+name = "wb06-dot"
+version = "0.1.0"
+edition = "2024"
+description = "Dot product, then measure it"
+publish = false

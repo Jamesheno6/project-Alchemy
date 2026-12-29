@@ -1,0 +1,6 @@
+[package]
+name = "wb04-vertex"
+version = "0.1.0"
+edition = "2024"
+description = "Read a vertex"
+publish = false
