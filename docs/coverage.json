@@ -103,12 +103,12 @@
     }
   ],
   "tasks": {
-    "total": 129,
+    "total": 133,
     "lesson": 101,
-    "review": 28,
+    "review": 32,
     "byKind": {
-      "predict": 30,
-      "choice": 29,
+      "predict": 31,
+      "choice": 32,
       "python": 21,
       "rust": 6,
       "trace": 6,
@@ -276,20 +276,20 @@
     },
     {
       "id": "prompt.spec",
-      "tasks": 2,
-      "forms": 2,
-      "transfer": 1
+      "tasks": 3,
+      "forms": 3,
+      "transfer": 2
     },
     {
       "id": "prompt.test",
-      "tasks": 2,
-      "forms": 1,
-      "transfer": 1
+      "tasks": 4,
+      "forms": 3,
+      "transfer": 2
     },
     {
       "id": "prompt.review",
-      "tasks": 2,
-      "forms": 2,
+      "tasks": 3,
+      "forms": 3,
       "transfer": 1
     }
   ],

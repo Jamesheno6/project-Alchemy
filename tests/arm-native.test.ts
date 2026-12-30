@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import native from './arm-native.json'
 import { Machine, assemble } from '../src/engine/arm.ts'
 /** These return a moved pointer in x0. Addresses differ between machines, so only their buffers are compared. */
-const POINTER = /^(c05\.l07\.t1|rosetta\/5)/
+const POINTER = /^(c04\.l06\.t1|c05\.l07\.t1|rosetta\/5)/
 const hex = (b: Uint8Array) => [...b].map(x => x.toString(16).padStart(2, '0')).join('')
 test('the simulator matches results recorded from a real assembler under QEMU', () => {
   const bad: string[] = []

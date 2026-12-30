@@ -1,0 +1,65 @@
+# Project Alchemy
+
+*The Journey to Mastery.* A course that teaches Python, Rust and AArch64 by computing the same thing in all three, aimed at machine learning and 3D graphics. It runs in a browser, works offline, and needs no account or server.
+
+**This is a partial release.** 48 of 128 lessons are written: chapters 1 to 6, ending with the dot product. Chapters 7 to 16 and both capstone projects are outlined and not built. The exact state is in [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## Run it
+
+You need Node 22.18 or later.
+
+```sh
+npm ci
+npm run dev        # development, without offline support
+```
+
+To try the real thing, including offline use:
+
+```sh
+npm run build
+npm run preview
+```
+
+Open the address it prints. Offline use and installation need `localhost` or HTTPS. A phone opening your computer's plain `http://` address will not get them.
+
+## Check it
+
+```sh
+npm test           # answer keys, simulator, placement, storage
+npm run build      # type check, then build into dist/
+npm run e2e        # drives the built app in Chromium
+```
+
+The browser checks need Playwright, which is not a project dependency. Install it once with `npm i --no-save playwright && npx playwright install chromium`. Run one check with `npm run e2e -- offline`, or save screenshots to `e2e/shots` with `SHOTS=1 npm run e2e`.
+
+These are only needed after changing recorded content:
+
+| Command | Needs | Does |
+| --- | --- | --- |
+| `npm run rust:record` | Rust, with the `wasm32-unknown-unknown` target | Compiles and runs every Rust edit combination, and builds `public/candidates.wasm` |
+| `npm run rust:workbook` | Rust | Checks that workbook solutions pass and starters fail |
+| `npm run arm:record` | `gcc-aarch64-linux-gnu`, `qemu-user` | Records what a real assembler and QEMU do, for comparison with the simulator |
+| `npm run coverage` | nothing else | Rewrites `docs/coverage.json` |
+
+## Put it on GitHub Pages
+
+Nothing publishes on its own. When you want to:
+
+1. In the repository, open **Settings > Pages** and set **Source** to **GitHub Actions**.
+2. The workflow has to be on the default branch before GitHub will offer it.
+3. Open **Actions > Publish to GitHub Pages > Run workflow**.
+
+A Pages site can be visible to anyone, even when the repository is private. Every path in the build is relative, so it works under `/<repository>/` without configuration. You can also copy `dist/` to any static host.
+
+## Where things are
+
+| Path | Contents |
+| --- | --- |
+| `src/content/` | Lessons, reviews, skills check and Prompt Labs. No interface code |
+| `src/engine/` | Grading, simulator, Python runtime, mastery, placement, storage |
+| `src/ui/` | Screens |
+| `src/ai/provider.ts` | The interface for future AI models |
+| `rust/` | Workbook crates, their solutions, and the Prompt Lab patches |
+| `docs/` | [Limits](docs/LIMITS.md), [adding a lesson](docs/AUTHORING.md), [adding an AI provider](docs/AI-PROVIDERS.md), [progress](docs/PROGRESS.md), [original specification](docs/MASTER-PROMPT.md) |
+
+The build includes Pyodide (MPL-2.0) and IBM Plex fonts (OFL-1.1).

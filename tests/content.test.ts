@@ -57,7 +57,7 @@ describe('structure', () => {
       expect(t.some(x => BUILD_MODES.includes(x.mode)), s.id).toBe(true)
       expect(t.some(x => x.transfer), s.id).toBe(true)
     }
-    for (const s of SKILLS) expect(tasksFor(s.id).length, s.id).toBeGreaterThanOrEqual(2)
+    for (const s of SKILLS) expect(new Set(tasksFor(s.id).map(x => `${x.kind}/${x.mode}`)).size, s.id).toBeGreaterThanOrEqual(3)
   })
 })
 
