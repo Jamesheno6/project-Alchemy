@@ -1,7 +1,7 @@
 {
   "lessons": {
-    "playable": 48,
-    "planned": 80,
+    "playable": 56,
+    "planned": 72,
     "total": 128
   },
   "chapters": [
@@ -44,8 +44,8 @@
     {
       "n": 7,
       "title": "Numerical reasoning",
-      "playable": 0,
-      "planned": 8
+      "playable": 8,
+      "planned": 0
     },
     {
       "n": 8,
@@ -103,18 +103,18 @@
     }
   ],
   "tasks": {
-    "total": 133,
-    "lesson": 101,
-    "review": 32,
+    "total": 159,
+    "lesson": 123,
+    "review": 36,
     "byKind": {
-      "predict": 31,
-      "choice": 32,
-      "python": 21,
-      "rust": 6,
-      "trace": 6,
-      "arm": 16,
-      "order": 10,
-      "breaker": 9,
+      "predict": 38,
+      "choice": 38,
+      "python": 25,
+      "rust": 8,
+      "trace": 7,
+      "arm": 19,
+      "order": 12,
+      "breaker": 10,
       "bytes": 2
     },
     "gradedBy": {
@@ -156,9 +156,9 @@
     },
     {
       "id": "bounds.concept",
-      "tasks": 6,
+      "tasks": 7,
       "forms": 4,
-      "transfer": 3
+      "transfer": 4
     },
     {
       "id": "bounds.python",
@@ -258,9 +258,9 @@
     },
     {
       "id": "dot.python",
-      "tasks": 6,
+      "tasks": 7,
       "forms": 4,
-      "transfer": 3
+      "transfer": 4
     },
     {
       "id": "dot.rust",
@@ -271,6 +271,30 @@
     {
       "id": "dot.arm",
       "tasks": 7,
+      "forms": 5,
+      "transfer": 2
+    },
+    {
+      "id": "float.concept",
+      "tasks": 9,
+      "forms": 4,
+      "transfer": 5
+    },
+    {
+      "id": "float.python",
+      "tasks": 8,
+      "forms": 5,
+      "transfer": 3
+    },
+    {
+      "id": "float.rust",
+      "tasks": 6,
+      "forms": 5,
+      "transfer": 2
+    },
+    {
+      "id": "float.arm",
+      "tasks": 6,
       "forms": 5,
       "transfer": 2
     },
@@ -303,7 +327,7 @@
     ]
   },
   "gaps": [
-    "Chapters 7 to 16 are outlined, not written.",
+    "Chapters 8 to 16 are outlined, not written.",
     "Both capstones and the combined challenge are not built.",
     "Rust exercises offer a fixed set of edits and fixed test cases. Free-form Rust needs the Cargo workbook on a computer.",
     "NEON, performance labs and the Apple Silicon extension are not built."

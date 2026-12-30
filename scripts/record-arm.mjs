@@ -15,9 +15,11 @@ for (const t of TASKS.values()) {
   if (t.kind === 'trace') for (const seed of [1, 2, 3]) add(`${t.id}/${seed}`, t.src, t.gen(new Rng(seed)))
 }
 const v = { type: 'i32', data: [5, -6, 7, -80000] }, w = { type: 'i32', data: [90000, 2, -3, 50000] }
-const R = { 1: { w0: 101 }, 2: { w0: -4 }, 3: { x0: { buf: 'a' }, x1: 4 }, 4: { x0: { buf: 'a' }, x1: 2, x2: 1, x3: 1 }, 5: { x0: { buf: 'a' }, x1: { buf: 'b' }, x2: { buf: 'c' }, x3: 4 }, 6: { x0: { buf: 'a' }, x1: { buf: 'b' }, x2: 4 } }
-for (const [k, x] of Object.entries(ROSETTA)) add(`rosetta/${k}`, x.arm, { regs: R[k], bufs: +k > 2 ? { a: v, b: w, c: { type: 'i32', data: [0, 0, 0, 0] } } : {} })
+const R = { 1: { w0: 101 }, 2: { w0: -4 }, 3: { x0: { buf: 'a' }, x1: 4 }, 4: { x0: { buf: 'a' }, x1: 2, x2: 1, x3: 1 }, 5: { x0: { buf: 'a' }, x1: { buf: 'b' }, x2: { buf: 'c' }, x3: 4 }, 6: { x0: { buf: 'a' }, x1: { buf: 'b' }, x2: 4 }, 7: { x0: { buf: 'v' } } }
+for (const [k, x] of Object.entries(ROSETTA)) add(`rosetta/${k}`, x.arm, { regs: R[k], bufs: +k === 7 ? { v: { type: 'f32', data: [2, -3, 6] } } : +k > 2 ? { a: v, b: w, c: { type: 'i32', data: [0, 0, 0, 0] } } : {} })
 const CC = ['eq', 'ne', 'hs', 'lo', 'mi', 'pl', 'vs', 'vc', 'hi', 'ls', 'ge', 'lt', 'gt', 'le']
+// Every condition after an unordered comparison, with NaN on either side and on both.
+for (const [i, [a, b]] of [['s0', 's1'], ['s1', 's0'], ['s0', 's0'], ['s1', 's1']].entries()) add(`nan/${i}`, `fmov s0, wzr\nfdiv s0, s0, s0\nfmov s1, #1.0\nmov x0, #0\nfcmp ${a}, ${b}\n${CC.map(c => `cset x1, ${c}\norr x0, x1, x0, lsl #1`).join('\n')}\nret`, { regs: {} })
 for (let s = 1; s <= 260; s++) {
   const r = new Rng(s * 7919), out = ['cmp x0, x0'] // start from known flags
   const reg = c => c + r.int(0, 7), edge = () => r.pick([0, 1, -1, 2147483647, -2147483648, 255, -128, r.int(-1e6, 1e6)])

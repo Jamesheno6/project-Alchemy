@@ -13,6 +13,6 @@ export function coverage() {
     skills: SKILLS.map(s => { const t = tasksFor(s.id); return { id: s.id, tasks: t.length, forms: new Set(t.map(x => `${x.kind}/${x.mode}`)).size, transfer: t.filter(x => x.transfer).length } }),
     promptLabs: LABS.length,
     projects: { playable: 0, planned: ['ML classifier', 'Software renderer', 'Neural shading (optional)'] },
-    gaps: ['Chapters 7 to 16 are outlined, not written.', 'Both capstones and the combined challenge are not built.', 'Rust exercises offer a fixed set of edits and fixed test cases. Free-form Rust needs the Cargo workbook on a computer.', 'NEON, performance labs and the Apple Silicon extension are not built.'],
+    gaps: ['Chapters 8 to 16 are outlined, not written.', 'Both capstones and the combined challenge are not built.', 'Rust exercises offer a fixed set of edits and fixed test cases. Free-form Rust needs the Cargo workbook on a computer.', 'NEON, performance labs and the Apple Silicon extension are not built.'],
   }
 }

@@ -15,7 +15,7 @@ export const resultsOf = (ev: Evidence[]) => Object.fromEntries(ev.filter(e => e
 export interface LangReport { lang: Lang; name: string; can: string[]; next: string; tested: boolean }
 export interface Report { langs: LangReport[]; slips: string[]; picks: Pick[] }
 const NAMES: [Lang, string][] = [['python', 'Python'], ['rust', 'Rust'], ['arm', 'AArch64']]
-const TOPIC: Record<string, string> = { value: 'values', bounds: 'comparisons', loop: 'loops', address: 'indexing', func: 'functions', dot: 'dot products' }
+const TOPIC: Record<string, string> = { value: 'values', bounds: 'comparisons', loop: 'loops', address: 'indexing', func: 'functions', dot: 'dot products', float: 'floating point' }
 const and = (x: string[]) => (x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} and ${x.at(-1)}`)
 
 /** Says what was shown, not a score. Nine answers cannot support a percentage. */

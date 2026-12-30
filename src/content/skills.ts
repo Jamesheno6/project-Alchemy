@@ -1,5 +1,5 @@
 import type { Chapter, Lang, Planned, Skill } from '../engine/types.ts'
-const NAME: Record<string, string> = { value: 'values and types', bounds: 'comparisons and bounds', loop: 'loops and accumulation', address: 'indexing and addresses', func: 'functions and contracts', dot: 'dot products' }
+const NAME: Record<string, string> = { value: 'values and types', bounds: 'comparisons and bounds', loop: 'loops and accumulation', address: 'indexing and addresses', func: 'functions and contracts', dot: 'dot products', float: 'floating-point numbers' }
 const L: Record<string, string> = { concept: 'the idea of', python: 'Python', rust: 'Rust', arm: 'AArch64' }
 const s = (concept: string, lang: Lang, ...needs: string[]): Skill => ({ id: `${concept}.${lang}`, concept, lang, name: `${L[lang]} ${NAME[concept]}`, needs })
 export const SKILLS: Skill[] = [
@@ -9,6 +9,7 @@ export const SKILLS: Skill[] = [
   s('address', 'concept', 'value.concept'), s('address', 'python', 'loop.python', 'address.concept'), s('address', 'rust', 'loop.rust', 'address.concept'), s('address', 'arm', 'value.arm', 'address.concept'),
   s('func', 'concept', 'value.concept'), s('func', 'python', 'loop.python', 'func.concept'), s('func', 'rust', 'address.rust', 'func.concept'), s('func', 'arm', 'address.arm', 'loop.arm', 'func.concept'),
   s('dot', 'concept', 'value.concept'), s('dot', 'python', 'func.python', 'dot.concept'), s('dot', 'rust', 'func.rust', 'dot.concept'), s('dot', 'arm', 'address.arm', 'loop.arm', 'dot.concept'),
+  s('float', 'concept', 'value.concept'), s('float', 'python', 'func.python', 'float.concept'), s('float', 'rust', 'func.rust', 'float.concept'), s('float', 'arm', 'loop.arm', 'address.arm', 'float.concept'),
   { id: 'prompt.spec', concept: 'prompt', lang: 'prompt', name: 'writing a precise brief', needs: [] },
   { id: 'prompt.test', concept: 'prompt', lang: 'prompt', name: 'choosing tests that expose faults', needs: [] },
   { id: 'prompt.review', concept: 'prompt', lang: 'prompt', name: 'judging a patch and its claims', needs: ['prompt.test'] },
@@ -38,7 +39,6 @@ const LANGS: Record<string, Lang> = { p: 'python', r: 'rust', a: 'arm', c: 'conc
 const plan = (chapter: number, rows: string[]): Planned[] => rows.map((t, i) => ({ id: `c${String(chapter).padStart(2, '0')}.l${String(i + 1).padStart(2, '0')}`, chapter, lang: LANGS[t[0]], title: t.slice(2) }))
 /** Designed, not written. The app labels these as planned and they never open. */
 export const PLANNED: Planned[] = [
-  ...plan(7, ['c Why 0.1 is not 0.1', 'p Compare with a tolerance', 'p Normalise, and the zero-length trap', 'r f32, f64 and NaN', 'r Relative and absolute error', 'a Float registers and fcmp', 'a A normalise kernel', 'p Repair a similarity search']),
   ...plan(8, ['c Shapes before numbers', 'p Matrix times vector', 'p Matrix times matrix', 'r Row-major storage', 'r Loop order and locality', 'a A 4 by 4 inner loop', 'p Transform a mesh', 'r A small dense layer']),
   ...plan(9, ['c What a loss measures', 'p Slopes by finite difference', 'p Gradients for a line', 'p Fit a line', 'p Learning rates that diverge', 'r Accumulate gradients safely', 'a Trace one weight update', 'p Fit a light direction']),
   ...plan(10, ['c Why a layer needs an activation', 'p Backpropagation by hand', 'p Check gradients numerically', 'p Split, train, overfit', 'p Export weights with a shape', 'r Load weights and infer', 'a The inner loop of inference', 'r Compare with the reference']),

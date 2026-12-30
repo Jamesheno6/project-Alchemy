@@ -2,7 +2,7 @@
 
 *The Journey to Mastery.* A course that teaches Python, Rust and AArch64 by computing the same thing in all three, aimed at machine learning and 3D graphics. It runs in a browser, works offline, and needs no account or server.
 
-**This is a partial release.** 48 of 128 lessons are written: chapters 1 to 6, ending with the dot product. Chapters 7 to 16 and both capstone projects are outlined and not built. The exact state is in [docs/PROGRESS.md](docs/PROGRESS.md).
+**This is a partial release.** 56 of 128 lessons are written: chapters 1 to 7, ending with floating-point numbers and normalising vectors. Chapters 8 to 16 and both capstone projects are outlined and not built. The exact state is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Run it
 
@@ -13,14 +13,13 @@ npm ci
 npm run dev        # development, without offline support
 ```
 
-To try the real thing, including offline use:
+To try the real thing, including offline use, this builds the app and opens it in your browser:
 
 ```sh
-npm run build
-npm run preview
+npm start
 ```
 
-Open the address it prints. Offline use and installation need `localhost` or HTTPS. A phone opening your computer's plain `http://` address will not get them.
+Press Ctrl+C to stop it. Offline use and installation need `localhost` or HTTPS. A phone opening your computer's plain `http://` address will not get them.
 
 ## Check it
 

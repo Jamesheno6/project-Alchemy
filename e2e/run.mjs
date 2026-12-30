@@ -61,7 +61,7 @@ async function runLesson(p, id) {
   }
   await p.getByText('Lesson complete').waitFor(); await settle(p)
 }
-const BREAK = { 'c02.l03.t1': ['100', '100'], 'c04.l03.t2': ['1,2,3,4,5,6', '3', '1', '0'], 'c05.l03.t1': ['4, 9'], 'c06.l03.t2': ['1,2,3', '1,2'], 'c06.l05.t2': ['50000', '50000'] }
+const BREAK = { 'c02.l03.t1': ['100', '100'], 'c04.l03.t2': ['1,2,3,4,5,6', '3', '1', '0'], 'c05.l03.t1': ['4, 9'], 'c06.l03.t2': ['1,2,3', '1,2'], 'c06.l05.t2': ['50000', '50000'], 'c07.l08.t1': ['1, 1', '1, 1'] }
 const shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: SHOTS + n + '.png', fullPage: !n.includes('fold') }) }
 
 const tests = {
@@ -114,6 +114,11 @@ const tests = {
     for (const id of ['c06.l01', 'c06.l02', 'c06.l03', 'c06.l04', 'c06.l05', 'c06.l06', 'c06.l07', 'c06.l08']) { await lesson(p, id); if (id === 'c06.l06') { await p.getByRole('button', { name: /^Pin the/ }).click(); await shot(p, 'trace') } await runLesson(p, id) }
     await p.getByRole('button', { name: /all three versions/ }).click(); await shot(p, 'finish'); return errs
   },
+  async 'chapter 7, start to finish'() {
+    const { p, errs } = await open(); await found(p)
+    for (let i = 1; i <= 8; i++) { const id = `c07.l0${i}`; await lesson(p, id); await shot(p, id); await runLesson(p, id) }
+    await p.getByRole('button', { name: /all three versions/ }).click(); await p.getByRole('heading', { name: 'Normalise a vector' }).waitFor(); await p.goto(URL0 + '#/skills'); await settle(p); await shot(p, 'skills7'); return errs
+  },
   async 'AArch64: step through a failing case'() {
     const { p, errs } = await open(); await found(p); await lesson(p, 'c06.l07'); await p.getByRole('button', { name: 'Run checks' }).click(); await fail(p)
     await p.getByRole('button', { name: 'Step through' }).click(); for (let i = 0; i < 4; i++) await p.getByRole('button', { name: 'Step', exact: true }).click(); await p.getByText(/^Step 4 of/).waitFor(); await shot(p, 'stepper')
@@ -157,7 +162,7 @@ const tests = {
   },
   async 'phone: no sideways scroll, big targets, panes keep their place'() {
     const { p, errs } = await open(devices['iPhone 13']); await shot(p, 'm-welcome'); await found(p)
-    for (const r of ['', 'map', 'practice', 'lab', 'lab/lab3', 'skills', 'projects', 'settings', 'lesson/c06.l06', 'lesson/c06.l07', 'lesson/c04.l05', 'lesson/c04.l01', 'lesson/c02.l02', 'challenge/dot.rust']) {
+    for (const r of ['', 'map', 'practice', 'lab', 'lab/lab3', 'skills', 'projects', 'settings', 'lesson/c06.l06', 'lesson/c06.l07', 'lesson/c04.l05', 'lesson/c04.l01', 'lesson/c02.l02', 'lesson/c07.l05', 'lesson/c07.l06', 'challenge/dot.rust']) {
       await p.goto(URL0 + '#/' + r); await p.locator('main h1').first().waitFor(); await settle(p); const t = p.getByRole('tab', { name: 'Work' }); if (await t.count()) await t.tap(); await settle(p)
       const o = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('button,a.button,select')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).map(e => e.textContent) })); must(o.over <= 0, `${r} scrolls sideways by ${o.over}px`); must(!o.small.length, `${r} small targets: ${o.small}`); await shot(p, 'm-' + (r.replace(/\W/g, '-') || 'home'))
     }

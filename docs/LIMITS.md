@@ -34,7 +34,7 @@ It runs a subset of A64 with the standard calling convention (arguments in `x0` 
 - Memory: `ldr str ldrb strb ldrsb ldrh strh ldrsh ldrsw ldp stp`
 - Scalar floating point: `fmov fadd fsub fmul fdiv fmax fmin fneg fabs fsqrt fmadd fcmp scvtf fcvtzs fcsel`
 
-There is no NEON, no system calls, no atomics and no macOS-specific behaviour. It was compared with a real assembler and QEMU on 476 programs (`tests/arm-native.test.ts`). For the few programs that return a moved pointer, the pointer itself is not compared, because addresses differ between machines.
+`fmadd` can differ from hardware in the last bit in rare cases, because the simulator rounds twice. There is no NEON, no system calls, no atomics and no macOS-specific behaviour. It was compared with a real assembler and QEMU on 514 programs (`tests/arm-native.test.ts`). For the few programs that return a moved pointer, the pointer itself is not compared, because addresses differ between machines.
 
 A step count is not a speed. Nothing in the app measures performance.
 

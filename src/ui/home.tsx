@@ -8,7 +8,7 @@ import { model, useStore } from './state.ts'
 import { Workbook, workbooks } from './workbook.tsx'
 export const dueSkills = (s: State, now = Date.now()) => Object.values(s.reviews).filter(r => r.due <= now && SKILLS.some(k => k.id === r.skill)).sort((a, b) => a.due - b.due)
 export const nextPicks = (s: State) => recommend(model(s), skillName, s.prefs.interest, s.last)
-const PROJECT = (ch: number) => (ch === 6 ? 'both capstones, through the kernel they share' : ch >= 4 ? 'the software renderer, through its vertex data' : 'both capstones, through the basics they share')
+const PROJECT = (ch: number) => (ch === 7 ? 'both capstones, through numbers they can trust' : ch === 6 ? 'both capstones, through the kernel they share' : ch >= 4 ? 'the software renderer, through its vertex data' : 'both capstones, through the basics they share')
 export function streak(days: string[]): number { let n = 0; const d = new Date(); if (!days.includes(localDay(+d))) d.setDate(d.getDate() - 1); while (days.includes(localDay(+d))) { n++; d.setDate(d.getDate() - 1) } return n }
 function week(days: string[]) { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return { label: 'MTWTFSS'[i], name: x.toLocaleDateString('en-AU', { weekday: 'long' }), on: days.includes(localDay(+x)) } }) }
 
@@ -21,7 +21,7 @@ export function Home() {
       <p class="lead">{main.objective}</p><p>{inFlight ? 'You are part-way through this lesson. Your place and code are saved.' : first.why}</p>
       <div class="row"><Link to={`lesson/${main.id}`} class="button primary big">Continue</Link><span class="fine">About {main.minutes} minutes</span></div>
       <p class="fine">Works towards {PROJECT(main.chapter)}.</p></section>
-      : <section class="continue"><h1>Every written lesson is covered</h1><p class="lead">Chapters 7 to 16 are planned and not written yet. Reviews will keep what you have fresh.</p><Link to="practice" class="button primary big">Practise</Link></section>}
+      : <section class="continue"><h1>Every written lesson is covered</h1><p class="lead">Chapters 8 to 16 are planned and not written yet. Reviews will keep what you have fresh.</p><Link to="practice" class="button primary big">Practise</Link></section>}
     <div class="side">
       <Panel title="Review">{due.length ? <><p>{skillName(due[0].skill)} is due{due.length > 1 ? `, with ${due.length - 1} more after it` : ''}.</p><Link to="review" class="button">Start review</Link></> : <p>Nothing is due. A skill comes back {s.prefs.intervals[0]} day{s.prefs.intervals[0] > 1 ? 's' : ''} after you first show it.</p>}</Panel>
       <Panel title="This week"><ol class="week" aria-label="Days with practice">{w.map((d, i) => <li key={i} class={d.on ? 'on' : ''}><span aria-hidden="true">{d.label}</span><span class="sr">{d.name}: {d.on ? 'practised' : 'no practice'}</span></li>)}</ol><p>{w.filter(d => d.on).length} of {s.prefs.goal} days{s.prefs.streaks && streak(s.days) > 1 ? `. ${streak(s.days)} in a row` : ''}. {s.xp} XP.</p><p class="fine">XP counts effort. It never affects what you are shown to know.</p></Panel>
@@ -38,8 +38,8 @@ export function MapView() {
           {ps.map(l => <li key={l.id} class="off"><LangTag lang={l.lang} /> <span>{l.title}</span> <small>planned</small></li>)}</ul></details></li> })}</ol></div>
 }
 export function Skills() {
-  const s = useStore(), m = useMemo(() => model(s), [s]), rows = ['value', 'bounds', 'loop', 'address', 'func', 'dot'], cols = ['concept', 'python', 'rust', 'arm'] as const
-  const names: Record<string, string> = { value: 'Values and types', bounds: 'Comparisons and bounds', loop: 'Loops and totals', address: 'Indexing and addresses', func: 'Functions and contracts', dot: 'Dot products' }
+  const s = useStore(), m = useMemo(() => model(s), [s]), rows = ['value', 'bounds', 'loop', 'address', 'func', 'dot', 'float'], cols = ['concept', 'python', 'rust', 'arm'] as const
+  const names: Record<string, string> = { value: 'Values and types', bounds: 'Comparisons and bounds', loop: 'Loops and totals', address: 'Indexing and addresses', func: 'Functions and contracts', dot: 'Dot products', float: 'Floating point' }
   const mark = (id: string) => (m.implied(id) ? 'implied' : m.get(id).status) as any
   const detail = (id: string) => { const x = m.get(id); return [x.indep && `${x.indep} unaided`, x.assisted && `${x.assisted} with help`, x.fails && `${x.fails} missed`, x.indep && !x.built && 'reading only'].filter(Boolean).join(', ') }
   return <div><h1>What you have shown</h1><p class="lead">Each idea is tracked apart from your ability to use it in each language. Prompting is tracked separately again.</p>

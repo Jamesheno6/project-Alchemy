@@ -28,5 +28,6 @@ export const MISCONCEPTIONS: Record<string, string> = {
   'index-as-offset': 'treated an array index as a byte offset', 'off-by-one': 'missed or added one step at the end of a range', precedence: 'applied operations in the wrong order',
   'late-widen': 'widened a value after the operation that overflows', sign: 'dropped a negative sign', alias: 'expected a name to follow a later change', 'byte-range': 'went past the range of a byte',
   'signed-range': 'chose a type that cannot hold every result', 'accumulator-width': 'sized a total by its elements', signedness: 'mixed signed and unsigned comparisons', 'and-or': 'swapped `and` with `or`',
+  'float-exact': 'expected a decimal fraction to be stored exactly', 'zero-length': 'let a zero-length vector through', 'nan-compare': 'expected NaN to compare like a number', 'absolute-tolerance': 'used one fixed tolerance for every size',
   'swap-axes': 'swapped rows and columns', endian: 'read bytes in the wrong order', 'no-return': 'expected a value from a function that returns nothing', 'caller-saved': 'kept a value in a register that a call may overwrite',
 }
