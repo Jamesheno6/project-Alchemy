@@ -135,6 +135,10 @@ const tests = {
     const { ctx, p, errs } = await open(); await found(p); await p.goto(URL0 + '#/settings'); await p.getByRole('button', { name: 'Download Python now' }).click({ timeout: 20000 }); await p.getByText('✓ Python is downloaded.').waitFor({ timeout: 30000 })
     await ctx.setOffline(true); await p.reload(); await lesson(p, 'c01.l03'); await p.getByText('You are offline.').waitFor(); await runLesson(p, 'c01.l03'); return errs
   },
+  async 'offline after going straight to a Python lesson on the first visit'() {
+    const { ctx, p, errs } = await open(); await found(p); await lesson(p, 'c01.l03'); await p.getByText('Loading Python').waitFor({ state: 'hidden', timeout: 30000 })
+    await p.goto(URL0 + '#/settings'); await p.getByText('✓ Python is downloaded.').waitFor({ timeout: 30000 }); await ctx.setOffline(true); await p.reload(); await lesson(p, 'c01.l03'); await runLesson(p, 'c01.l03'); return errs
+  },
   async 'reviews fall due, and a lapse returns tomorrow'() {
     const { p, errs } = await open(); await p.clock.install(); await p.reload(); await found(p); await lesson(p, 'c01.l01'); await runLesson(p, 'c01.l01'); await p.goto(URL0 + '#/'); await p.getByText('Nothing is due').waitFor()
     await p.clock.setSystemTime(Date.now() + 2 * 864e5); await p.reload(); await p.getByRole('link', { name: 'Start review' }).click(); await p.getByRole('heading', { name: 'Review', exact: true }).waitFor(); await settle(p)

@@ -34,7 +34,7 @@ export function log(e: Omit<Evidence, 'id' | 't'>, first = false) { update(s => 
 export function useRoute(): string[] {
   const read = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
   const [r, set] = useState(read)
-  useEffect(() => { const f = () => { set(read()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
+  useEffect(() => { const f = () => { set(read()); scrollTo(0, 0) }; addEventListener('hashchange', f); /* it may have changed before this ran */ set(read()); return () => removeEventListener('hashchange', f) }, [])
   return r
 }
 export const go = (path: string) => { location.hash = '#/' + path }

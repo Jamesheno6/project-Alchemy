@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
+import { python } from '../engine/python.ts'
 interface Info { python: boolean; bytes: number; shell: boolean; waiting: boolean; cache: string; files: string[] }
 let info: Info = { python: false, bytes: 0, shell: false, waiting: false, cache: '', files: [] }, reg: ServiceWorkerRegistration | undefined
 const subs = new Set<() => void>(), set = (p: Partial<Info>) => { info = { ...info, ...p }; subs.forEach(f => f()) }
@@ -9,12 +10,19 @@ export async function check() {
   const hits = await Promise.all(info.files.map(f => c.match(new URL(f, document.baseURI).href)))
   set({ python: hits.every(Boolean) })
 }
-/** Fetch everything Python needs through the service worker, so it is cached. */
-export async function downloadPython(progress: (done: number, of: number) => void) {
-  let done = 0
-  for (const f of info.files) { const r = await fetch(new URL(f, document.baseURI).href); if (!r.ok) throw new Error(`Could not download ${f}`); await r.arrayBuffer(); progress(++done, info.files.length) }
+/** Store everything Python needs. The page writes the cache itself, because on a first visit the service worker may not be in control yet. */
+export async function downloadPython(progress: (done: number, of: number) => void = () => {}) {
+  const c = await caches.open(info.cache); let done = 0
+  for (const f of info.files) {
+    const url = new URL(f, document.baseURI).href
+    if (!(await c.match(url))) { const r = await fetch(url); if (!r.ok) throw new Error(`Could not download ${f}`); await c.put(url, r) }
+    progress(++done, info.files.length)
+  }
   await check()
+  if (!info.python) throw new Error('This browser did not keep the files')
 }
+/** Python that loaded before the service worker took control has not been kept, so top the cache up. */
+const topUp = () => { if (python.state === 'ready' && info.cache && !info.python) downloadPython().catch(() => {}) }
 export const updateReady = () => { navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); reg?.waiting?.postMessage('skip-waiting') }
 async function start() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
@@ -23,5 +31,6 @@ async function start() {
   seen(); reg.addEventListener('updatefound', () => reg!.installing?.addEventListener('statechange', seen))
   await navigator.serviceWorker.ready; set({ shell: true })
   const m = await fetch('./runtime.json').then(r => r.json()); set({ bytes: m.pythonBytes, cache: m.pythonCache, files: m.files }); await check()
+  python.subscribe(topUp); topUp()
 }
 start().catch(() => {})
