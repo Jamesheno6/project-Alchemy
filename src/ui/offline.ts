@@ -29,8 +29,11 @@ async function start() {
   reg = await navigator.serviceWorker.register('./sw.js')
   const seen = () => { if (reg!.waiting && navigator.serviceWorker.controller) set({ waiting: true }) }
   seen(); reg.addEventListener('updatefound', () => reg!.installing?.addEventListener('statechange', seen))
-  await navigator.serviceWorker.ready; set({ shell: true })
-  const m = await fetch('./runtime.json').then(r => r.json()); set({ bytes: m.pythonBytes, cache: m.pythonCache, files: m.files }); await check()
+  await navigator.serviceWorker.ready
+  const m = await fetch('./runtime.json').then(r => r.json())
+  const cache = 'alchemy-py-' + encodeURIComponent(reg.scope) + ':' + m.pythonVersion
+  set({ shell: true, bytes: m.pythonBytes, cache, files: m.files })
+  await check()
   python.subscribe(topUp); topUp()
 }
 start().catch(() => {})

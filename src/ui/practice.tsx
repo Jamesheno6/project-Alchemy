@@ -1,3 +1,4 @@
+import { model } from './model.ts'
 import { useMemo, useState } from 'preact/hooks'
 import { SKILLS, skillName } from '../content/skills.ts'
 import { TASKS, tasksFor } from '../content/index.ts'
@@ -6,7 +7,7 @@ import type { Help } from '../engine/mastery.ts'
 import type { State } from '../engine/store.ts'
 import { Link, Panel, StatusMark } from './bits.tsx'
 import { dueSkills } from './home.tsx'
-import { get, model, useStore } from './state.ts'
+import { get, useStore } from './state.ts'
 import { SoloTask } from './task.tsx'
 
 /** Prefers an unfamiliar setting, a different task from last time and a different form. */

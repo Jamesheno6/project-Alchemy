@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { loadState, record, saveState, type State } from '../engine/store.ts'
-import { Model, type Evidence } from '../engine/mastery.ts'
-import { SKILLS } from '../content/skills.ts'
-import { LESSONS } from '../content/index.ts'
 import { CONTENT_VERSION } from '../engine/types.ts'
+import type { Evidence } from '../engine/mastery.ts'
 
 let state: State
 const subs = new Set<() => void>()
@@ -28,11 +26,12 @@ export function useStore(): State {
   useEffect(() => { const f = () => set(n => n + 1); subs.add(f); return () => { subs.delete(f) } }, [])
   return state
 }
-export const model = (s = state) => new Model(SKILLS, LESSONS, s.evidence, Object.entries(s.lessons).filter(([, l]) => l.done).map(([k]) => k))
 export function log(e: Omit<Evidence, 'id' | 't'>, first = false) { update(s => record(s, { ...e, id: crypto.randomUUID(), t: Date.now() }, first)) }
 
 export function useRoute(): string[] {
-  const read = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
+  const read = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(part => {
+    try { return decodeURIComponent(part) } catch { return part }
+  })
   const [r, set] = useState(read)
   useEffect(() => { const f = () => { set(read()); scrollTo(0, 0) }; addEventListener('hashchange', f); /* it may have changed before this ran */ set(read()); return () => removeEventListener('hashchange', f) }, [])
   return r

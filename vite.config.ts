@@ -17,7 +17,7 @@ const alchemy = () => ({
     const pyAll = PY.map(f => 'pyodide/' + f).sort()
     const pyHash = createHash('sha256'); for (const f of pyAll) pyHash.update(f).update(readFileSync(join('dist', f)))
     const pyV = pyHash.digest('hex').slice(0, 12)
-    writeFileSync('dist/runtime.json', JSON.stringify({ pythonBytes: pyAll.reduce((n, f) => n + statSync(join('dist', f)).size, 0), pythonCache: 'alchemy-py-' + pyV, files: pyAll }))
+    writeFileSync('dist/runtime.json', JSON.stringify({ pythonBytes: pyAll.reduce((n, f) => n + statSync(join('dist', f)).size, 0), pythonVersion: pyV, files: pyAll }))
     const files = walk('dist').map(f => f.replaceAll('\\', '/')).filter(f => f !== 'sw.js' && !f.endsWith('.map'))
     const isPy = (f: string) => f.startsWith('pyodide/')
     const h = (fs: string[]) => { const x = createHash('sha256'); for (const f of fs) x.update(f).update(readFileSync(join('dist', f))); return x.digest('hex').slice(0, 12) }
@@ -30,6 +30,6 @@ const alchemy = () => ({
 export default defineConfig({
   base: './',
   plugins: [preact(), alchemy()],
-  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+  build: { license: { fileName: 'licences/packages.txt' }, target: 'es2022', chunkSizeWarningLimit: 900 },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 })

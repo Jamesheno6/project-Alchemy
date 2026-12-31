@@ -11,9 +11,15 @@ import { langOf } from '../engine/placement.ts'
 import { tasksFor } from '../content/index.ts'
 import recorded from '../content/rust-results.json'
 import { Checks, CodeBlock, Md, Radio, useId } from './bits.tsx'
-import { Editor } from './editor.tsx'
+import { lazy, Suspense } from 'preact/compat'
 import { MachineView, Stepper, film } from './machine.tsx'
 import { log } from './state.ts'
+
+const CodeEditor = lazy(() => import('./editor.tsx').then(m => ({ default: m.Editor })))
+function Editor(props: Parameters<typeof import('./editor.tsx').Editor>[0]) {
+  return <Suspense fallback={<p role="status">Opening editor…</p>}><CodeEditor {...props} /></Suspense>
+}
+
 const rec = recorded as unknown as Recorded
 
 /** What each kind of check really ran. Shown beside every result. */
