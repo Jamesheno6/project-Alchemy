@@ -46,3 +46,10 @@ After that, go in dependency order: 9 and 10 lead to the classifier, and 11 and 
 - **Redistribution.** Settings links to bundled [MIT](https://opensource.org/license/mit) and [font](https://openfontlicense.org/open-font-license-official-text/) notices, [Pyodide source](https://github.com/pyodide/pyodide/tree/314.0.8) and [MPL terms](https://www.mozilla.org/en-US/MPL/2.0/#distribution-of-executable-form), and CPython notices. Recheck runtime versions, upstream sources and included native libraries when upgrading. This review does not establish rights to every item in the course or clear the project name. The repository has no project-wide licence. The owner should decide what reuse to permit.
 - **Privacy.** Progress and drafts use browser storage. Reset keeps drafts. [GitHub Pages logs IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Other sites on the same origin share browser storage access. Use a separate origin if isolation is required.
 - **Verification.** Unit tests, coverage report, production build and Chromium subpath checks passed, including offline Python, app updates with drafts, offline notices, cache separation and malformed navigation.
+
+## Licensing update
+
+The owner selected MIT for software and CC BY-NC-SA 4.0 for course material.
+This resolves the earlier open licensing decision. See the README for mixed
+files, branding and third-party notices. The build copies the root notices
+into the offline cache and downloadable workbook crates include LICENSE.

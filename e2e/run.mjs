@@ -81,6 +81,13 @@ const tests = {
     await p.evaluate(() => navigator.serviceWorker.ready)
     must(await p.evaluate(key => caches.has(key), other), 'another site lost its cache')
     await ctx.setOffline(true)
+    await p.goto(URL0 + '#/settings')
+    await p.getByText('Project Alchemy licences').waitFor()
+    for (const name of ['LICENSE', 'LICENSE-CONTENT', 'TRADEMARKS', 'THIRD-PARTY-NOTICES']) {
+      const link = p.locator(`a[href="./licences/project/${name}.txt"]`)
+      const body = await link.evaluate(async a => (await fetch(a.href)).text())
+      must(body === readFileSync(name === 'LICENSE' ? name : name + '.md', 'utf8'), 'offline notice mismatch ' + name)
+    }
     await p.goto(URL0 + 'licences/packages.txt')
     must((await p.locator('body').innerText()).includes('Copyright © 2017 IBM'), 'missing font licence')
     return errs
