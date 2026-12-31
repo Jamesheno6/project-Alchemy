@@ -64,3 +64,21 @@ A Pages site can be visible to anyone, even when the repository is private. Ever
 The build includes Pyodide (MPL-2.0) and IBM Plex fonts (OFL-1.1).
 
 Use the Vite workflow above for Pages. Running Jekyll on the repository root serves an uncompiled TypeScript entry point. See [the Pages review](docs/PROGRESS.md#pages-review-of-ac0c665) for measurements and licence details. The built app lists third-party notices in Settings.
+
+## Licensing
+
+Choose the terms that apply to the material you reuse. A copy of the whole
+app includes several kinds of material.
+
+| Material | Terms |
+| --- | --- |
+| Software, technical documentation, examples, solutions and Rust workbook crates | [MIT](LICENSE). Commercial use is allowed. Retain the copyright and licence notice. |
+| Curriculum, lesson text, questions, hints, explanations and instructional illustrations | [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Credit the creators, indicate changes and share adaptations under the applicable ShareAlike terms. Commercial use requires separate permission unless an exception applies. |
+| Name, logo and icons | [Branding policy](TRADEMARKS.md). All rights reserved where protected. |
+| Bundled libraries, runtimes and fonts | [Third-party notices](THIRD-PARTY-NOTICES.md). Each component keeps its own licence. |
+
+For example, you can use a Python solution from `src/content/` in a commercial
+app under MIT. Copying the accompanying lesson into a paid course requires
+separate permission unless an exception applies. See the [attribution example](LICENSE-CONTENT.md#reusing-the-material)
+and [full Creative Commons terms](public/licences/CC-BY-NC-SA-4.0.txt).
+The deployed app includes these notices in **Settings** for offline reading.

@@ -6,11 +6,19 @@ import { join } from 'node:path'
 
 const PY = ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json']
 const walk = (d: string, p = ''): string[] => readdirSync(join(d, p), { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(d, join(p, e.name)) : [join(p, e.name)]))
-/** Copies the Python runtime out of node_modules and fills in the service worker's file list. */
+// Keep repository notices and the offline distribution in sync.
+function preparePublicFiles() {
+  mkdirSync('public/pyodide', { recursive: true })
+  for (const f of PY) cpSync(`node_modules/pyodide/${f}`, `public/pyodide/${f}`)
+  mkdirSync('public/licences/project', { recursive: true })
+  for (const name of ['LICENSE', 'LICENSE-CONTENT', 'TRADEMARKS', 'THIRD-PARTY-NOTICES']) {
+    cpSync(name === 'LICENSE' ? name : name + '.md', `public/licences/project/${name}.txt`)
+  }
+}
+
 const alchemy = () => ({
   name: 'alchemy',
-  buildStart() { mkdirSync('public/pyodide', { recursive: true }); for (const f of PY) cpSync(`node_modules/pyodide/${f}`, `public/pyodide/${f}`) },
-  configureServer() { mkdirSync('public/pyodide', { recursive: true }); for (const f of PY) cpSync(`node_modules/pyodide/${f}`, `public/pyodide/${f}`) },
+  buildStart: preparePublicFiles,
   /** Built pages may only talk to their own origin. The dev server needs more, so this applies to builds alone. */
   transformIndexHtml: { order: 'post' as const, handler: (html: string, ctx: { server?: unknown }) => (ctx.server ? html : html.replace('<title>', `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">\n<title>`)) },
   closeBundle() {
