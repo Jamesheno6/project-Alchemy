@@ -15,10 +15,10 @@ const { chromium, devices } = pw.default ?? pw
 const rec = JSON.parse(readFileSync(new URL('../src/content/rust-results.json', import.meta.url)))
 const DIST = new URL('../dist/', import.meta.url).pathname, SUB = '/project-alchemy/', SHOTS = process.env.SHOTS && new URL('./shots/', import.meta.url).pathname
 if (SHOTS) mkdirSync(SHOTS, { recursive: true })
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' }
+const MIME = { '.txt': 'text/plain; charset=utf-8', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' }
 // A second subpath, whose service worker can be switched to a newer version.
 const UPD = '/update/'; let newer = false
-const server = createServer((q, r) => { const p = decodeURIComponent(q.url.split('?')[0]); const base = [SUB, UPD].find(b => p.startsWith(b)); let f = base ? p.slice(base.length) || 'index.html' : null; if (!f || f.includes('..') || !existsSync(join(DIST, f))) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[extname(f)] ?? 'application/octet-stream' }); const body = readFileSync(join(DIST, f)); r.end(base === UPD && f === 'sw.js' && newer ? String(body).replaceAll('alchemy-app-', 'alchemy-app-next-') : body) })
+const server = createServer((q, r) => { const p = decodeURIComponent(q.url.split('?')[0]); const base = [SUB, UPD].find(b => p.startsWith(b)); let f = base ? p.slice(base.length) || 'index.html' : null; if (!f || f.includes('..') || !existsSync(join(DIST, f))) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': MIME[extname(f)] ?? 'application/octet-stream' }); const body = readFileSync(join(DIST, f)); r.end(base === UPD && f === 'sw.js' && newer ? String(body).replace(/(APP = 'alchemy-app-' \+ scope \+ ')/, '$1next-') : body) })
 await new Promise(r => server.listen(0, r))
 const URL0 = `http://localhost:${server.address().port}${SUB}`
 const browser = await chromium.launch()
@@ -65,6 +65,26 @@ const BREAK = { 'c02.l03.t1': ['100', '100'], 'c04.l03.t2': ['1,2,3,4,5,6', '3',
 const shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: SHOTS + n + '.png', fullPage: !n.includes('fold') }) }
 
 const tests = {
+  async 'welcome works without the course, editor or Python, even with an invalid hash'() {
+    const { p, errs } = await open({ url: URL0 + '#/%zz', serviceWorkers: 'block' })
+    const files = await p.evaluate(() => performance.getEntriesByType('resource').map(r => r.name))
+    must(!files.some(f => /assets\/(screens|editor)-|pyodide\//.test(f)), 'unexpected startup requests ' + files)
+    await found(p)
+    return errs
+  },
+  async 'offline licences open as text and neighbouring Pages caches survive'() {
+    const { p, ctx, errs } = await open()
+    await p.evaluate(() => navigator.serviceWorker.ready)
+    const other = 'alchemy-app-' + encodeURIComponent(URL0) + ':sibling'
+    await p.evaluate(key => caches.open(key).then(() => true), other)
+    await p.goto(URL0.replace(SUB, UPD))
+    await p.evaluate(() => navigator.serviceWorker.ready)
+    must(await p.evaluate(key => caches.has(key), other), 'another site lost its cache')
+    await ctx.setOffline(true)
+    await p.goto(URL0 + 'licences/packages.txt')
+    must((await p.locator('body').innerText()).includes('Copyright © 2017 IBM'), 'missing font licence')
+    return errs
+  },
   async 'placement: all correct, with a refresh part-way'() {
     const { p, errs } = await open(); await shot(p, 'welcome')
     await p.getByRole('button', { name: 'Check my skills' }).click()

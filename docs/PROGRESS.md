@@ -37,3 +37,12 @@ After that, go in dependency order: 9 and 10 lead to the classifier, and 11 and 
 - A failed Python download, a stopped run or a syntax error is not evidence about the learner. In the skills check only, submitting code with a syntax error does count as a miss.
 - XP never affects recommendations.
 - Publishing is manual. Do not add an automatic deploy without the owner's approval.
+
+## Pages review of ac0c665
+
+- **Blocking launch bug.** The Jekyll workflow published the source index with an absolute /src/main.tsx URL. Removed it. Publish the Vite dist directory with the manual Pages workflow.
+- **Startup.** The welcome screen now loads without the course screens or CodeMirror. The worker still downloads both in the background for offline use. Initial JS fell from 241.62 to 21.83 kB gzip. In three fresh Chromium contexts per build at 100 ms latency and 200 kB/s download, median time to the first welcome button was 1.466 s before and 0.366 s after. This compares locally served, gzipped production builds. The old live site did not serve a functional build.
+- **Offline and navigation.** Scoped cache cleanup to the registered path, reused fingerprinted assets, preserved direct access to licence files and handled malformed URL escapes. Earlier unscoped caches are left intact because their owner is ambiguous. An older installation may need to download Python once more.
+- **Redistribution.** Settings links to bundled [MIT](https://opensource.org/license/mit) and [font](https://openfontlicense.org/open-font-license-official-text/) notices, [Pyodide source](https://github.com/pyodide/pyodide/tree/314.0.8) and [MPL terms](https://www.mozilla.org/en-US/MPL/2.0/#distribution-of-executable-form), and CPython notices. Recheck runtime versions, upstream sources and included native libraries when upgrading. This review does not establish rights to every item in the course or clear the project name. The repository has no project-wide licence. The owner should decide what reuse to permit.
+- **Privacy.** Progress and drafts use browser storage. Reset keeps drafts. [GitHub Pages logs IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Other sites on the same origin share browser storage access. Use a separate origin if isolation is required.
+- **Verification.** Unit tests, coverage report, production build and Chromium subpath checks passed, including offline Python, app updates with drafts, offline notices, cache separation and malformed navigation.

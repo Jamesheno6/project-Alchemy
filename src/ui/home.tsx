@@ -1,10 +1,11 @@
+import { model } from './model.ts'
 import { useMemo } from 'preact/hooks'
 import { CHAPTERS, PLANNED, SKILLS, skillName } from '../content/skills.ts'
 import { LESSONS, lessonById } from '../content/index.ts'
 import { recommend } from '../engine/mastery.ts'
 import { localDay, type State } from '../engine/store.ts'
 import { LangTag, Link, Panel, StatusMark, langName } from './bits.tsx'
-import { model, useStore } from './state.ts'
+import { useStore } from './state.ts'
 import { Workbook, workbooks } from './workbook.tsx'
 export const dueSkills = (s: State, now = Date.now()) => Object.values(s.reviews).filter(r => r.due <= now && SKILLS.some(k => k.id === r.skill)).sort((a, b) => a.due - b.due)
 export const nextPicks = (s: State) => recommend(model(s), skillName, s.prefs.interest, s.last)

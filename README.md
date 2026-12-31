@@ -62,3 +62,5 @@ A Pages site can be visible to anyone, even when the repository is private. Ever
 | `docs/` | [Limits](docs/LIMITS.md), [adding a lesson](docs/AUTHORING.md), [adding an AI provider](docs/AI-PROVIDERS.md), [progress](docs/PROGRESS.md), [original specification](docs/MASTER-PROMPT.md) |
 
 The build includes Pyodide (MPL-2.0) and IBM Plex fonts (OFL-1.1).
+
+Use the Vite workflow above for Pages. Running Jekyll on the repository root serves an uncompiled TypeScript entry point. See [the Pages review](docs/PROGRESS.md#pages-review-of-ac0c665) for measurements and licence details. The built app lists third-party notices in Settings.
