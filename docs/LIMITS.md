@@ -45,3 +45,10 @@ Progress lives in this browser, for this address. A different device, browser, p
 ## What has been tested
 
 The browser checks run in desktop Chromium, including an emulated iPhone 13 screen with touch. **Not tested:** any physical phone, Safari, Firefox, installing to a home screen, a screen reader, and the real on-screen keyboard. The code that keeps the run button above the iOS keyboard is therefore unproven.
+
+## Account sync
+
+- One cloud snapshot per account, limited to 4,000,000 bytes of JSON in PostgreSQL. The browser may impose a smaller storage limit. Export before leaving if sync fails.
+- The latest saved copy loads at sign-in. Sync now refreshes a clean tab. Concurrent edits require the export and import workflow in the README.
+- Authenticated work uses tab storage. Closing the tab before sync finishes may discard changes. Guest work uses IndexedDB and is separate.
+- Age eligibility is self-declared. The project uses 18 as an account policy. The service does not verify identity. Password recovery currently requires administrator support.

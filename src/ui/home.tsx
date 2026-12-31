@@ -1,3 +1,4 @@
+import { Wave } from './welcome.tsx'
 import { model } from './model.ts'
 import { useMemo } from 'preact/hooks'
 import { CHAPTERS, PLANNED, SKILLS, skillName } from '../content/skills.ts'
@@ -21,9 +22,13 @@ export function Home() {
     {main ? <section class="continue"><p class="where"><LangTag lang={main.lang} /> Chapter {main.chapter}: {CHAPTERS[main.chapter - 1].title}</p><h1>{main.title}</h1>
       <p class="lead">{main.objective}</p><p>{inFlight ? 'You are part-way through this lesson. Your place and code are saved.' : first.why}</p>
       <div class="row"><Link to={`lesson/${main.id}`} class="button primary big">Continue</Link><span class="fine">About {main.minutes} minutes</span></div>
-      <p class="fine">Works towards {PROJECT(main.chapter)}.</p></section>
+      <p class="fine">Works towards {PROJECT(main.chapter)}.</p><Wave /></section>
       : <section class="continue"><h1>Every written lesson is covered</h1><p class="lead">Chapters 8 to 16 are planned and not written yet. Reviews will keep what you have fresh.</p><Link to="practice" class="button primary big">Practise</Link></section>}
     <div class="side">
+      <section class="progress"><h2>Course progress</h2>
+        <progress aria-label="Lessons complete" max={LESSONS.length} value={LESSONS.filter(l => s.lessons[l.id]?.done).length} />
+        <small>{LESSONS.filter(l => s.lessons[l.id]?.done).length} of {LESSONS.length} lessons complete</small>
+      </section>
       <Panel title="Review">{due.length ? <><p>{skillName(due[0].skill)} is due{due.length > 1 ? `, with ${due.length - 1} more after it` : ''}.</p><Link to="review" class="button">Start review</Link></> : <p>Nothing is due. A skill comes back {s.prefs.intervals[0]} day{s.prefs.intervals[0] > 1 ? 's' : ''} after you first show it.</p>}</Panel>
       <Panel title="This week"><ol class="week" aria-label="Days with practice">{w.map((d, i) => <li key={i} class={d.on ? 'on' : ''}><span aria-hidden="true">{d.label}</span><span class="sr">{d.name}: {d.on ? 'practised' : 'no practice'}</span></li>)}</ol><p>{w.filter(d => d.on).length} of {s.prefs.goal} days{s.prefs.streaks && streak(s.days) > 1 ? `. ${streak(s.days)} in a row` : ''}. {s.xp} XP.</p><p class="fine">XP counts effort. It never affects what you are shown to know.</p></Panel>
       {picks.length > 1 && <Panel title="Or choose"><ul class="plain">{picks.filter(p => p.lesson.id !== main?.id).map(p => <li key={p.lesson.id}><Link to={`lesson/${p.lesson.id}`}><LangTag lang={p.lesson.lang} /> {p.lesson.title}</Link><p class="fine">{p.why}</p></li>)}</ul></Panel>}

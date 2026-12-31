@@ -120,3 +120,19 @@ test('zip archives open with a standard tool', async () => {
   const r = spawnSync('python3', ['-c', 'import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(z.read("a/x.txt").decode(),len(z.namelist()))', f], { encoding: 'utf8' })
   expect(r.stdout.trim()).toBe('héllo 2')
 })
+
+describe('storage regression checks', () => {
+  test('import keeps draft timestamps for later conflict resolution', async () => {
+    const { saveDraft, allDrafts, dropDraft } = await import('../src/engine/store.ts')
+    await saveDraft('regression', 'before', 42)
+    expect((await allDrafts()).regression).toEqual({ code: 'before', t: 42 })
+    await dropDraft('regression')
+    expect((await allDrafts()).regression).toBeUndefined()
+  })
+  test('damaged settings or a skills check cannot replace working progress', () => {
+    for (const fields of [{ prefs: { intervals: [] } }, { diagnostic: { queue: [], index: 4 } }]) {
+      const text = JSON.stringify({ app: 'project-alchemy', state: { ...blank(), ...fields } })
+      expect(() => parseBackup(text)).toThrow(/damaged/)
+    }
+  })
+})

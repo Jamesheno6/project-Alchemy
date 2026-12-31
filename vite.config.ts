@@ -20,7 +20,7 @@ const alchemy = () => ({
   name: 'alchemy',
   buildStart: preparePublicFiles,
   /** Built pages may only talk to their own origin. The dev server needs more, so this applies to builds alone. */
-  transformIndexHtml: { order: 'post' as const, handler: (html: string, ctx: { server?: unknown }) => (ctx.server ? html : html.replace('<title>', `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">\n<title>`)) },
+  transformIndexHtml: { order: 'post' as const, handler: (html: string, ctx: { server?: unknown }) => (ctx.server ? html : html.replace('<title>', `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://mmvqrkxknxybgpracntt.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">\n<title>`)) },
   closeBundle() {
     const pyAll = PY.map(f => 'pyodide/' + f).sort()
     const pyHash = createHash('sha256'); for (const f of pyAll) pyHash.update(f).update(readFileSync(join('dist', f)))

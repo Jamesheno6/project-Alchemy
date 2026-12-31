@@ -53,3 +53,10 @@ The owner selected MIT for software and CC BY-NC-SA 4.0 for course material.
 This resolves the earlier open licensing decision. See the README for mixed
 files, branding and third-party notices. The build copies the root notices
 into the offline cache and downloadable workbook crates include LICENSE.
+
+## Review of 3a93c18
+
+- Guest work stays in IndexedDB. Signed-in sessions use tab storage and a revision-checked Supabase snapshot. Row-level policies restrict access by user ID. A private team list gates registration. The deletion function has elevated rights only to delete the current authenticated user, with no caller-supplied ID. This intentional permission triggers a Supabase advisor warning.
+- Prevented stale tab refreshes from replacing pending changes. Backups preserve draft timestamps, read keys and values together and reject broken intervals and skills checks. Failed draft writes now have a visible warning.
+- The new layout defaults to white, keeps the dark option and removes three web fonts totalling about 65 kB. Account code loads separately. The worker still downloads deferred chunks for offline use.
+- Tests cover two isolated browser contexts using simulated Auth and PostgREST responses. Database tests exercise real grants, policies, revisions, registration checks and cascading deletion in a transaction. Email delivery requires a real team mailbox.
