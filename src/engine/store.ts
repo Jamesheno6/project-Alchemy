@@ -1,3 +1,4 @@
+import { changeBackup, profile } from './profile.ts'
 import { CONTENT_VERSION, SCHEMA_VERSION } from './types.ts'
 import { INTERVALS, reschedule, type Evidence, type Review } from './mastery.ts'
 
@@ -20,7 +21,7 @@ export interface State {
 }
 export const blank = (): State => ({
   version: STATE_VERSION, content: CONTENT_VERSION, schema: SCHEMA_VERSION,
-  prefs: { minutes: 10, interest: 'both', theme: 'auto', intervals: INTERVALS, goal: 4, streaks: true },
+  prefs: { minutes: 10, interest: 'both', theme: 'light', intervals: INTERVALS, goal: 4, streaks: true },
   onboarded: false, diagnostic: null, lessons: {}, evidence: [], reviews: {}, xp: 0, days: [], labs: {}, local: {},
 })
 export type Drafts = Record<string, { code: string; t: number }>
@@ -38,14 +39,27 @@ async function tx<T>(store: string, mode: IDBTransactionMode, f: (s: IDBObjectSt
   const d = await (db ??= open())
   return new Promise((res, rej) => { const t = d.transaction(store, mode), r = f(t.objectStore(store)); t.oncomplete = () => res(r.result); t.onerror = t.onabort = () => rej(t.error) })
 }
-export async function loadState(): Promise<State> { return migrate(await tx<State | undefined>('kv', 'readonly', s => s.get('state'))) }
-export const saveState = (s: State) => tx('kv', 'readwrite', o => o.put(s, 'state'))
-export const saveDraft = (id: string, code: string) => tx('drafts', 'readwrite', o => o.put({ code, t: Date.now() }, id))
-export const loadDraft = async (id: string) => (await tx<{ code: string } | undefined>('drafts', 'readonly', o => o.get(id)))?.code
-export const dropDraft = (id: string) => tx('drafts', 'readwrite', o => o.delete(id))
+export async function loadState(): Promise<State> { return migrate(profile ? profile.backup.state : await tx<State | undefined>('kv', 'readonly', s => s.get('state'))) }
+export const saveState = async (s: State) => profile ? changeBackup(b => { b.state = s }) : tx('kv', 'readwrite', o => o.put(s, 'state'))
+export async function saveDraft(id: string, code: string, t = Date.now()) {
+  if (profile) return changeBackup(b => { b.drafts[id] = { code, t } })
+  await tx('drafts', 'readwrite', o => o.put({ code, t }, id))
+}
+export const loadDraft = async (id: string) => profile ? profile.backup.drafts[id]?.code :
+  (await tx<{ code: string } | undefined>('drafts', 'readonly', o => o.get(id)))?.code
+export async function dropDraft(id: string) {
+  if (profile) return changeBackup(b => { delete b.drafts[id] })
+  await tx('drafts', 'readwrite', o => o.delete(id))
+}
 export async function allDrafts(): Promise<Drafts> {
-  const [k, v] = await Promise.all([tx('drafts', 'readonly', o => o.getAllKeys()), tx<any[]>('drafts', 'readonly', o => o.getAll())])
-  return Object.fromEntries(k.map((x, i) => [String(x), v[i]]))
+  if (profile) return { ...profile.backup.drafts }
+  const d = await (db ??= open())
+  return new Promise((resolve, reject) => {
+    const transaction = d.transaction('drafts'), store = transaction.objectStore('drafts')
+    const keys = store.getAllKeys(), values = store.getAll()
+    transaction.oncomplete = () => resolve(Object.fromEntries(keys.result.map((k, i) => [String(k), values.result[i]])))
+    transaction.onabort = () => reject(transaction.error)
+  })
 }
 /** Older saves gain new fields here. A save from a newer app is refused, never truncated. */
 export function migrate(s: State | undefined): State {
@@ -83,6 +97,10 @@ export function parseBackup(text: string): Backup {
   if (!isObj(s.lessons) || !Object.values(s.lessons).every((l: any) => isObj(l) && typeof l.step === 'number' && Array.isArray(l.passed) && isObj(l.seeds) && isObj(l.help))) throw new Error('The lesson progress in this export is damaged.')
   if (!isObj(s.reviews) || !Object.values(s.reviews).every((r: any) => isObj(r) && Number.isFinite(r.due) && Number.isInteger(r.step))) throw new Error('The review dates in this export are damaged.')
   if (!Number.isFinite(s.xp) || !Array.isArray(s.days) || (s.prefs !== undefined && !isObj(s.prefs))) throw new Error('Some progress totals in this export are damaged.')
+  if (s.prefs?.intervals !== undefined && (!Array.isArray(s.prefs.intervals) || !s.prefs.intervals.length ||
+    !s.prefs.intervals.every((v: number) => Number.isInteger(v) && v > 0 && v <= 365))) throw Error('The review intervals are damaged.')
+  if (s.diagnostic && (!Array.isArray(s.diagnostic.queue) || !Number.isInteger(s.diagnostic.index) ||
+    s.diagnostic.index < 0 || s.diagnostic.index > s.diagnostic.queue.length || !isObj(s.diagnostic.seeds))) throw Error('The skills check is damaged.')
   const drafts = b.drafts ?? {}
   if (!isObj(drafts) || !Object.values(drafts).every((d: any) => isObj(d) && typeof d.code === 'string' && typeof d.t === 'number')) throw new Error('The code drafts in this export are damaged.')
   return { app: 'project-alchemy', version: b.version, exported: String(b.exported ?? ''), state: migrate(s as State), drafts }

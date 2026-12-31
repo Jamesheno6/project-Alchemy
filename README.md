@@ -1,6 +1,6 @@
 # Project Alchemy
 
-*The Journey to Mastery.* A course that teaches Python, Rust and AArch64 by computing the same thing in all three, aimed at machine learning and 3D graphics. It runs in a browser, works offline, and needs no account or server.
+*The Journey to Mastery.* A course that teaches Python, Rust and AArch64 by computing the same thing in all three, aimed at machine learning and 3D graphics. Guest lessons work offline. Invited team members can also sign in to sync work across devices.
 
 **This is a partial release.** 56 of 128 lessons are written: chapters 1 to 7, ending with floating-point numbers and normalising vectors. Chapters 8 to 16 and both capstone projects are outlined and not built. The exact state is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
@@ -61,7 +61,7 @@ A Pages site can be visible to anyone, even when the repository is private. Ever
 | `rust/` | Workbook crates, their solutions, and the Prompt Lab patches |
 | `docs/` | [Limits](docs/LIMITS.md), [adding a lesson](docs/AUTHORING.md), [adding an AI provider](docs/AI-PROVIDERS.md), [progress](docs/PROGRESS.md), [original specification](docs/MASTER-PROMPT.md) |
 
-The build includes Pyodide (MPL-2.0) and IBM Plex fonts (OFL-1.1).
+The build includes Pyodide (MPL-2.0).
 
 Use the Vite workflow above for Pages. Running Jekyll on the repository root serves an uncompiled TypeScript entry point. See [the Pages review](docs/PROGRESS.md#pages-review-of-ac0c665) for measurements and licence details. The built app lists third-party notices in Settings.
 
@@ -75,10 +75,44 @@ app includes several kinds of material.
 | Software, technical documentation, examples, solutions and Rust workbook crates | [MIT](LICENSE). Commercial use is allowed. Retain the copyright and licence notice. |
 | Curriculum, lesson text, questions, hints, explanations and instructional illustrations | [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Credit the creators, indicate changes and share adaptations under the applicable ShareAlike terms. Commercial use requires separate permission unless an exception applies. |
 | Name, logo and icons | [Branding policy](TRADEMARKS.md). All rights reserved where protected. |
-| Bundled libraries, runtimes and fonts | [Third-party notices](THIRD-PARTY-NOTICES.md). Each component keeps its own licence. |
+| Bundled libraries and runtimes | [Third-party notices](THIRD-PARTY-NOTICES.md). Each component keeps its own licence. |
 
 For example, you can use a Python solution from `src/content/` in a commercial
 app under MIT. Copying the accompanying lesson into a paid course requires
 separate permission unless an exception applies. See the [attribution example](LICENSE-CONTENT.md#reusing-the-material)
 and [full Creative Commons terms](public/licences/CC-BY-NC-SA-4.0.txt).
 The deployed app includes these notices in **Settings** for offline reading.
+
+## Accounts and privacy
+
+[Sign in](https://jamesheno6.github.io/project-Alchemy/#/account) with email and password.
+Accounts are limited to invited team members who confirm they are 18 or older.
+We ask for a checkbox, never an age or date of birth. See the
+[Terms and Conditions](https://jamesheno6.github.io/project-Alchemy/#/terms) and
+[Privacy Policy](https://jamesheno6.github.io/project-Alchemy/#/privacy).
+
+Guest work stays in IndexedDB. To move it, export from Settings before signing
+in, then import the file into the signed-in profile. Wait for **Saved** before
+leaving a tab. Signing in loads the latest cloud copy. On a device already
+signed in, use **Account → Sync now** before continuing. If two devices edit
+the same version, export the conflicting work, sign in again and import it.
+Account deletion removes the login and its cloud snapshot. Local exports and
+guest work are separate.
+
+### Operator notes
+
+The client uses a Supabase publishable key. Never put an admin key in a Pages
+build. Forks should use a dedicated Supabase project, change the endpoint and
+publishable key in `src/engine/profile.ts`, update the CSP in `vite.config.ts`
+and apply the SQL migration in `supabase/migrations/`. The SQL checks in
+`supabase/tests/` run in a rolled-back transaction on a test instance.
+
+Keep email confirmation enabled. Set the [Supabase Site URL and approved redirects](https://supabase.com/docs/guides/auth/redirect-urls)
+to the exact deployment URL including the trailing slash. Add lower-case team
+email addresses to `private.team_registration` only through an authorised
+database session. Keep that list out of source control. The server checks
+the list when creating accounts. Removing an invitation does not revoke
+an existing account. The [default mailer](https://supabase.com/docs/guides/auth/auth-smtp)
+only reaches project team members. Configuring SMTP alone does not lift the
+database restriction. Review eligibility, terms and privacy arrangements
+before any wider release.

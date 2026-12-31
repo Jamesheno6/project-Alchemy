@@ -65,10 +65,76 @@ const BREAK = { 'c02.l03.t1': ['100', '100'], 'c04.l03.t2': ['1,2,3,4,5,6', '3',
 const shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: SHOTS + n + '.png', fullPage: !n.includes('fold') }) }
 
 const tests = {
+  async 'account registration, separate guest data, sync and conflict protection'() {
+    let row = { revision: 0, snapshot: null, terms_version: '2026-12-31' }, registration, writes = 0
+    const device = async () => {
+      const { p, errs } = await open({ serviceWorkers: 'block' })
+      await p.route('https://*.supabase.co/**', async route => {
+        const req = route.request(), path = new URL(req.url()).pathname
+        let json
+        const user = { id: 'test-account', email: 'learner@example.invalid' }
+        if (path === '/auth/v1/signup') {
+          registration = req.postDataJSON().data
+          json = user
+        } else if (path === '/auth/v1/token') {
+          json = { access_token: 'testing', token_type: 'bearer', refresh_token: 'testing', expires_in: 3600, user }
+        } else if (path === '/rest/v1/study_accounts' && req.method() === 'GET') json = row
+        else if (path === '/rest/v1/study_accounts' && req.method() === 'PATCH') {
+          if (new URL(req.url()).searchParams.get('revision') !== 'eq.' + row.revision) json = []
+          else {
+            row = { ...row, revision: row.revision + 1, snapshot: req.postDataJSON().snapshot }
+            writes++
+            json = [{ revision: row.revision }]
+          }
+        } else if (path === '/auth/v1/logout') json = {}
+        else { errs.push('unexpected request ' + path); return route.abort() }
+        await route.fulfill({ json })
+      })
+      await p.getByRole('link', { name: 'Sign in' }).click()
+      await p.getByLabel('Email').waitFor()
+      return { p, errs }
+    }
+    const credentials = async p => {
+      await p.getByLabel('Email').fill('learner@example.invalid')
+      await p.getByLabel('Password').fill('local-test-password')
+    }
+    const login = async p => {
+      await credentials(p)
+      await p.getByRole('button', { name: 'Sign in' }).click()
+      await p.getByRole('link', { name: 'Account' }).waitFor()
+    }
+    const a = await device()
+    await a.p.getByText('Create a team account').click()
+    await credentials(a.p)
+    await a.p.getByRole('button', { name: 'Create account' }).click()
+    must(!registration, 'missing age or terms accepted')
+    await a.p.getByRole('checkbox').first().check()
+    await a.p.getByRole('checkbox').last().check()
+    await a.p.getByRole('button', { name: 'Create account' }).click()
+    await a.p.getByText(/Check your email/).waitFor()
+    must(JSON.stringify(registration) === '{"adult_confirmed":true,"terms_version":"2026-12-31"}', 'unexpected profile fields')
+    await login(a.p)
+    await found(a.p)
+    await a.p.locator('footer').getByText('Saved').waitFor()
+    must(writes && row.snapshot.state.onboarded, 'progress was not sent')
+    const b = await device()
+    await login(b.p)
+    await b.p.getByRole('link', { name: 'Continue' }).waitFor()
+    await lesson(b.p, 'c01.l03')
+    await code(b.p, '# saved on device B')
+    await b.p.waitForTimeout(1500)
+    must(Object.values(row.snapshot.drafts).some(d => d.code.includes('device B')), 'missing cloud draft')
+    await lesson(a.p, 'c01.l01')
+    await a.p.getByRole('alert').filter({ hasText: 'different session' }).waitFor()
+    await b.p.getByRole('link', { name: 'Account' }).click()
+    await b.p.getByRole('button', { name: 'Sign out' }).click()
+    await b.p.getByRole('button', { name: 'Check my skills' }).waitFor()
+    return [...a.errs, ...b.errs]
+  },
   async 'welcome works without the course, editor or Python, even with an invalid hash'() {
     const { p, errs } = await open({ url: URL0 + '#/%zz', serviceWorkers: 'block' })
     const files = await p.evaluate(() => performance.getEntriesByType('resource').map(r => r.name))
-    must(!files.some(f => /assets\/(screens|editor)-|pyodide\//.test(f)), 'unexpected startup requests ' + files)
+    must(!files.some(f => /assets\/(cloud|screens|editor)-|pyodide\//.test(f)), 'unexpected startup requests ' + files)
     await found(p)
     return errs
   },
@@ -89,7 +155,7 @@ const tests = {
       must(body === readFileSync(name === 'LICENSE' ? name : name + '.md', 'utf8'), 'offline notice mismatch ' + name)
     }
     await p.goto(URL0 + 'licences/packages.txt')
-    must((await p.locator('body').innerText()).includes('Copyright © 2017 IBM'), 'missing font licence')
+    must((await p.locator('body').innerText()).includes('## preact -'), 'missing Preact licence')
     return errs
   },
   async 'placement: all correct, with a refresh part-way'() {
@@ -189,7 +255,7 @@ const tests = {
   },
   async 'phone: no sideways scroll, big targets, panes keep their place'() {
     const { p, errs } = await open(devices['iPhone 13']); await shot(p, 'm-welcome'); await found(p)
-    for (const r of ['', 'map', 'practice', 'lab', 'lab/lab3', 'skills', 'projects', 'settings', 'lesson/c06.l06', 'lesson/c06.l07', 'lesson/c04.l05', 'lesson/c04.l01', 'lesson/c02.l02', 'lesson/c07.l05', 'lesson/c07.l06', 'challenge/dot.rust']) {
+    for (const r of ['', 'privacy', 'terms', 'account', 'map', 'practice', 'lab', 'lab/lab3', 'skills', 'projects', 'settings', 'lesson/c06.l06', 'lesson/c06.l07', 'lesson/c04.l05', 'lesson/c04.l01', 'lesson/c02.l02', 'lesson/c07.l05', 'lesson/c07.l06', 'challenge/dot.rust']) {
       await p.goto(URL0 + '#/' + r); await p.locator('main h1').first().waitFor(); await settle(p); const t = p.getByRole('tab', { name: 'Work' }); if (await t.count()) await t.tap(); await settle(p)
       const o = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('button,a.button,select')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).map(e => e.textContent) })); must(o.over <= 0, `${r} scrolls sideways by ${o.over}px`); must(!o.small.length, `${r} small targets: ${o.small}`); await shot(p, 'm-' + (r.replace(/\W/g, '-') || 'home'))
     }
@@ -215,7 +281,9 @@ const tests = {
   async 'accessibility rules, both themes'() {
     const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8'), bad = []
     await Promise.all(['light', 'dark'].map(async colorScheme => { const { p } = await open({ colorScheme }); const run = async n => { await p.evaluate(axe); const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })); for (const v of r.violations) bad.push(`${colorScheme} ${n}: ${v.id} ${v.nodes.slice(0, 2).map(x => x.target + ' ' + (x.any[0]?.message ?? '')).join(' ; ')}`) }
-      await run('welcome'); await found(p); for (const r of ['', 'map', 'practice', 'lab', 'lab/lab3', 'skills', 'projects', 'settings', 'lesson/c06.l06', 'lesson/c06.l07', 'lesson/c04.l05', 'lesson/c04.l01', 'lesson/c02.l02']) { await p.goto(URL0 + '#/' + r); await p.locator('main h1').first().waitFor(); await settle(p); await run(r || 'home') }
+      await p.goto(URL0 + '#/settings'); await p.getByLabel('Theme').selectOption(colorScheme)
+      await p.goto(URL0 + '#/'); await p.getByText('Check my skills').waitFor(); await settle(p)
+      await run('welcome'); await found(p); for (const r of ['', 'privacy', 'terms', 'account', 'map', 'practice', 'lab', 'lab/lab3', 'skills', 'projects', 'settings', 'lesson/c06.l06', 'lesson/c06.l07', 'lesson/c04.l05', 'lesson/c04.l01', 'lesson/c02.l02']) { await p.goto(URL0 + '#/' + r); await p.locator('main h1').first().waitFor(); await settle(p); await run(r || 'home') }
       await p.goto(URL0 + '#/lesson/c06.l07'); await p.getByRole('button', { name: 'Run checks' }).click(); await fail(p); await run('failed result') }))
     must(!bad.length, bad.join('\n')); return []
   },
@@ -225,7 +293,7 @@ const tests = {
     await p.getByRole('separator').focus(); await p.keyboard.press('ArrowRight'); must((await p.getByRole('separator').getAttribute('aria-valuenow')) === '47', 'pane resize'); return errs
   },
   async 'screens in both themes'() {
-    for (const colorScheme of ['dark', 'light']) { const { p } = await open({ colorScheme }); await found(p); for (const r of ['', 'map', 'skills', 'lesson/c04.l06']) { await p.goto(URL0 + '#/' + r); await settle(p); await shot(p, `${colorScheme}-${r.replace(/\W/g, '-') || 'home'}`) } } return []
+    for (const colorScheme of ['dark', 'light']) { const { p } = await open({ colorScheme }); await p.goto(URL0 + '#/settings'); await p.getByLabel('Theme').selectOption(colorScheme); await p.goto(URL0 + '#/'); await found(p); for (const r of ['', 'map', 'skills', 'lesson/c04.l06']) { await p.goto(URL0 + '#/' + r); await settle(p); await shot(p, `${colorScheme}-${r.replace(/\W/g, '-') || 'home'}`) } } return []
   },
 }
 const only = process.argv[2], list = Object.entries(tests).filter(([n]) => !only || n.includes(only)); let bad = 0

@@ -13,7 +13,7 @@ import recorded from '../content/rust-results.json'
 import { Checks, CodeBlock, Md, Radio, useId } from './bits.tsx'
 import { lazy, Suspense } from 'preact/compat'
 import { MachineView, Stepper, film } from './machine.tsx'
-import { log } from './state.ts'
+import { log, draftError } from './state.ts'
 
 const CodeEditor = lazy(() => import('./editor.tsx').then(m => ({ default: m.Editor })))
 function Editor(props: Parameters<typeof import('./editor.tsx').Editor>[0]) {
@@ -83,9 +83,9 @@ function Trace({ task, seed, submit, locked, plain }: P<TraceTask>) {
 /** Loads a saved draft once, then saves every change after a short pause. */
 function useDraft(id: string, starter: string): [string | null, (s: string) => void, () => void] {
   const [v, set] = useState<string | null>(null), t = useRef<number | undefined>(undefined), last = useRef<string | null>(null)
-  const flush = () => { clearTimeout(t.current); if (last.current !== null) { void saveDraft(id, last.current); last.current = null } }
+  const flush = () => { clearTimeout(t.current); if (last.current !== null) { void saveDraft(id, last.current).catch(draftError); last.current = null } }
   useEffect(() => { let live = true; loadDraft(id).then(d => live && set(d ?? starter), () => live && set(starter)); addEventListener('pagehide', flush); return () => { live = false; removeEventListener('pagehide', flush); flush() } }, [id])
-  return [v, s => { set(s); last.current = s; clearTimeout(t.current); t.current = window.setTimeout(flush, 300) }, () => { clearTimeout(t.current); last.current = null; void dropDraft(id); set(starter) }]
+  return [v, s => { set(s); last.current = s; clearTimeout(t.current); t.current = window.setTimeout(flush, 300) }, () => { clearTimeout(t.current); last.current = null; void dropDraft(id).catch(draftError); set(starter) }]
 }
 export function usePython() { const [, s] = useState(0); useEffect(() => python.subscribe(() => s(n => n + 1)), []); return python }
 

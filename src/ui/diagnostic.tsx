@@ -7,7 +7,7 @@ import { get, go, update, useStore } from './state.ts'
 import { TaskRunner } from './task.tsx'
 export function Diagnostic() {
   const s = useStore(), d = s.diagnostic
-  if (!d || d.skipped && !d.queue.length) return <div><h1>Skills check</h1><button class="primary" onClick={() => update(s => ({ ...s, diagnostic: { index: 0, queue: FIRST, seeds: Object.fromEntries(FIRST.map(f => [f, freshSeed()])) } }))}>Start</button></div>
+  if (!d || !d.done && !TASKS.has(d.queue[d.index])) return <div><h1>Skills check</h1><button class="primary" onClick={() => update(s => ({ ...s, diagnostic: { index: 0, queue: FIRST, seeds: Object.fromEntries(FIRST.map(f => [f, freshSeed()])) } }))}>Start</button></div>
   if (d.done) return <Placement />
   const id = d.queue[d.index], t = TASKS.get(id)!, why = followupWhy(id), lang = langOf(t.skills)
   const next = () => {
